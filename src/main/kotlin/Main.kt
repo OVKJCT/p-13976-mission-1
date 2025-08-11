@@ -5,6 +5,8 @@ package com
 fun main() {
     println("== 명언 앱 ==")
 
+    var lastId = 0
+
     while (true) {
         print("명령) ")
 
@@ -22,7 +24,7 @@ fun main() {
             print("작가 : ")
             val authon = readlnOrNull()!!.trim()
 
-            val id = 1
+            val id = ++lastId
 
             println("${id}번 명언이 등록되었습니다.")
 
