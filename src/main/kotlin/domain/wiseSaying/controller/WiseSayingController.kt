@@ -1,13 +1,10 @@
 package com.domain.wiseSaying.controller
 
 import com.Rq
-import com.domain.wiseSaying.entity.WiseSaying
+import com.domain.wiseSaying.servie.WiseSayingService
 
 class WiseSayingController {
-
-
-    var lastId = 0
-    val wiseSayings = mutableListOf<WiseSaying>()
+    private val wiseSayingService = WiseSayingService()
 
     fun actionWrite(rq: Rq) {
         print("명언 : ")
@@ -15,15 +12,13 @@ class WiseSayingController {
         print("작가 : ")
         val author = readlnOrNull()!!.trim()
 
-        val id = ++lastId
+        val wiseSaying = wiseSayingService.write(content, author)
 
-        wiseSayings.add(WiseSaying(id, content, author))
-
-        println("${id}번 명언이 등록되었습니다.")
+        println("${wiseSaying.id}번 명언이 등록되었습니다.")
     }
 
     fun actionList(rq: Rq) {
-        if ( wiseSayings.isEmpty() ) {
+        if ( wiseSayingService.isEmpty() ) {
             println("등록된 명언이 없습니다.")
             return
         }
@@ -31,7 +26,7 @@ class WiseSayingController {
         println("번호 / 명언 / 작가")
         println("----------------------")
 
-        wiseSayings.forEach {
+        wiseSayingService.findAll().forEach {
             println("${it.id} / ${it.content} / ${it.author}")
         }
     }
@@ -44,14 +39,16 @@ class WiseSayingController {
             return
         }
 
-        val wiseSaying = wiseSayings.firstOrNull { it.id == id }
+        val wiseSaying = wiseSayingService
+            .findById(id)
+
 
         if (wiseSaying == null) {
             println("${id}번 명언은 존재하지 않습니다.")
             return
         }
 
-        wiseSayings.remove(wiseSaying)
+        wiseSayingService.delete(wiseSaying)
 
         println("${id}번 명언이 삭제되었습니다.")
     }
@@ -64,7 +61,7 @@ class WiseSayingController {
             return
         }
 
-        val wiseSaying = wiseSayings.firstOrNull { it.id == id }
+        val wiseSaying = wiseSayingService.findById(id)
 
         if (wiseSaying == null) {
             println("${id}번 명언은 존재하지 않습니다.")
@@ -79,7 +76,7 @@ class WiseSayingController {
         print("작가 : ")
         val author = readlnOrNull()!!.trim()
 
-        wiseSaying.update(content, author)
+        wiseSayingService.modify(wiseSaying, content, author)
 
         println("${id}번 명언이 수정되었습니다.")
     }
